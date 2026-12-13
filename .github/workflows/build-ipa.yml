@@ -1,0 +1,29 @@
+name: Build unsigned IPA
+on:
+  workflow_dispatch:
+  push:
+    branches: [ "main" ]
+
+jobs:
+  build:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build app
+        run: |
+          xcodebuild -project TunUnityFS.xcodeproj \
+            -scheme TunUnityFS \
+            -configuration Release \
+            -sdk iphoneos \
+            -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO \
+            build
+      - name: Package IPA
+        run: |
+          mkdir -p Payload
+          cp -R build/Build/Products/Release-iphoneos/TunUnityFS.app Payload/
+          /usr/bin/zip -r TunUnityFS-unsigned.ipa Payload
+      - uses: actions/upload-artifact@v4
+        with:
+          name: TunUnityFS-unsigned-IPA
+          path: TunUnityFS-unsigned.ipa
